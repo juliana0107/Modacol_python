@@ -1,0 +1,34 @@
+{% extends 'layout/base.html' %}
+{% block title %}Compras - Modacol{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5><i class="bi bi-cart-check-fill"></i> Compras</h5>
+    <a href="{% url 'compra_new' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Nueva</a>
+</div>
+<form method="get" class="mb-3 d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar...">
+    <button class="btn btn-outline-secondary btn-sm">Buscar</button>
+</form>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>#</th><th>N° Compra</th><th>Fecha</th><th>Proveedor</th><th>Estado</th><th>Total</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for c in compras %}
+        <tr>
+            <td>{{ c.id }}</td><td>{{ c.numero_compra }}</td>
+            <td>{{ c.fecha_compra|date:"d/m/Y" }}</td>
+            <td>{{ c.proveedor.razon_social }}</td>
+            <td><span class="badge bg-{% if c.estado == 'RECIBIDA' %}success{% elif c.estado == 'ANULADA' %}danger{% else %}warning{% endif %}">{{ c.estado }}</span></td>
+            <td>${{ c.total|floatformat:0 }}</td>
+            <td>
+                <a href="{% url 'compra_edit' c.pk %}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'compra_delete' c.pk %}" class="d-inline" onsubmit="return confirm('¿Eliminar?')">
+                    {% csrf_token %}<button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="text-center text-muted">No hay compras.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'layout/base.html' %}
+{% block title %}Mensajes - Modacol{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <h5><i class="bi bi-chat-dots-fill"></i> Mensajes</h5>
+        <div class="card mb-3">
+            <div class="card-header">Nuevo Mensaje</div>
+            <div class="card-body">
+                <form method="post">{% csrf_token %}
+                    {% for field in form %}<div class="mb-2"><label class="form-label small">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                    <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+                </form>
+            </div>
+        </div>
+        <h6>Recibidos</h6>
+        <div class="list-group mb-3">
+        {% for m in recibidos %}
+            <a href="{% url 'mensaje_leer' m.pk %}" class="list-group-item list-group-item-action {% if not m.leido %}fw-bold{% endif %}">
+                <div class="d-flex justify-content-between">
+                    <small>{{ m.remitente.nombre }}</small>
+                    <small class="text-muted">{{ m.fecha_envio|date:"d/m H:i" }}</small>
+                </div>
+                <small>{{ m.asunto }}</small>
+            </a>
+        {% empty %}<div class="list-group-item text-muted small">Sin mensajes recibidos.</div>{% endfor %}
+        </div>
+        <h6>Enviados</h6>
+        <div class="list-group">
+        {% for m in enviados %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <small>Para: {{ m.destinatario.nombre }}</small>
+                    <small class="text-muted">{{ m.fecha_envio|date:"d/m H:i" }}</small>
+                </div>
+                <small>{{ m.asunto }}</small>
+            </div>
+        {% empty %}<div class="list-group-item text-muted small">Sin mensajes enviados.</div>{% endfor %}
+        </div>
+    </div>
+    {% if mensaje_activo %}
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">{{ mensaje_activo.asunto }}</div>
+            <div class="card-body">
+                <p class="text-muted small">De: {{ mensaje_activo.remitente.nombre }} — {{ mensaje_activo.fecha_envio|date:"d/m/Y H:i" }}</p>
+                <p>{{ mensaje_activo.contenido }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

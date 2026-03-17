@@ -1,0 +1,27 @@
+{% extends 'layout/base.html' %}
+{% block title %}Roles - Modacol{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5><i class="bi bi-shield-lock-fill"></i> Roles</h5>
+    <a href="{% url 'rol_new' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Nuevo</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead><tr><th>#</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for r in roles %}
+        <tr>
+            <td>{{ r.id }}</td><td>{{ r.tipo }}</td>
+            <td><span class="badge {% if r.activo %}bg-success{% else %}bg-danger{% endif %}">{% if r.activo %}Activo{% else %}Inactivo{% endif %}</span></td>
+            <td>
+                <a href="{% url 'rol_edit' r.pk %}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'rol_delete' r.pk %}" class="d-inline" onsubmit="return confirm('¿Eliminar?')">
+                    {% csrf_token %}<button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted">No hay roles.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
